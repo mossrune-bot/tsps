@@ -328,6 +328,15 @@ test("a blow dropped before it lands, its attacker's death included, or blocked 
   }
 });
 
+test("running a target turned off themselves stays off when the blow never lands", async (t) => {
+  const { it, victim } = victimOf(t, 12, { first: "victim" });
+  await bearDown(it, victim);
+  await pressRun(victim, 0);
+  it.getCombat().getHitQueue().addPendingDamage([new core.HitDamage(it.getHitpoints(), core.HitMask.RED)]);
+  World.tick(6);
+  assert.deepEqual([agility(victim), victim.isRunningReturn()], [72, false]);
+});
+
 function cure(target) {
   const request = { target, cleared: false };
   require("../dist/plugins/PluginManager").PluginManager.emitCustomEvent("combat:clear-bleed", request);

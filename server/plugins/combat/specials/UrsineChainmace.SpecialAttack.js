@@ -25,6 +25,8 @@ const NO_RUN_MESSAGE = "Your bleeding prevents you from running!";
 
 /** target -> its running bleeds: every successful special has its own. */
 const bleeds = new WeakMap();
+/** Players whose running stopped ahead of a blow that hasn't landed, until they press the run orb themselves. */
+const stoppedAhead = new WeakSet();
 
 module.exports = function registerUrsineChainmaceSpecialAttack(api) {
   const {
@@ -61,7 +63,8 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
    * Running stops the tick before a blow that is two ticks away, unless by then the blow was dropped or can do nothing. The
    * attacker can still die, or the target be moved, on that same tick: a blow that never starts its bleed gives running back.
    */
-  function stopRunningAhead(attacker, target) {
+  function stopRunningAhead(hit) {
+    const attacker = hit.getAttacker(), target = hit.getTarget();
     const queue = target.getCombat().getHitQueue(), generation = queue.getIncomingGeneration();
     let ticks = 0;
     TaskManager.submit(new (class extends Task {
@@ -74,11 +77,12 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
         if (ticks === 1) {
           const stops = queue.getIncomingGeneration() === generation && !immune(target) && willLand(attacker, target)
             && target.isRunningReturn();
-          if (stops) stopRunning(target);
-          else this.stop();
-        } else if (ticks === 3) { // the blow was due after this task's second turn
+          if (!stops) return this.stop();
+          stopRunning(target);
+          stoppedAhead.add(target);
+        } else if (ticks > 2 && !queue.hasPendingHit(hit)) { // due after this task's second turn, later if the target is held
           this.stop();
-          if (bleeds.has(target) || !target.isRegistered() || target.getHitpoints() <= 0) return;
+          if (!stoppedAhead.delete(target) || bleeds.has(target) || !target.isRegistered() || target.getHitpoints() <= 0) return;
           target.setRunning(true);
           target.getPacketSender().sendRunStatus();
         }
@@ -198,7 +202,7 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
         target.performAnimation(new Animation(target.getBlockAnim(), BLOCK_DELAY));
       }
       // A blow due next tick lands before its target's step, and the bleed itself stops the running.
-      if (hit.isAccurate() && target.isPlayer() && hit.getDelay() > 1) stopRunningAhead(character, target);
+      if (hit.isAccurate() && target.isPlayer() && hit.getDelay() > 1) stopRunningAhead(hit);
       return [hit];
     }
 
@@ -227,6 +231,7 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
   }
 
   api.onCustomEvent("player:varp-transmit", refuseRun);
+  api.onCustomEvent("player:run-toggled", ({ player }) => stoppedAhead.delete(player));
   api.onCustomEvent("combat:clear-bleed", clearBleeds);
   api.registerCombatSpecial({
     id: ID,
