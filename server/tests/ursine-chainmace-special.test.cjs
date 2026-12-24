@@ -315,6 +315,8 @@ test("a blow dropped before it lands, its attacker's death included, or blocked 
       (victim) => victim.getCombat().getHitQueue().clearIncoming(),
       (victim) => victim.setAttribute("vestas-spear:immune-until", now() + 8),
       (victim, it) => it.setHitpoints(0),
+      // Killed on the tick between, in the attacker's own turn, as a real hit does.
+      (victim, it) => it.getCombat().getHitQueue().addPendingDamage([new core.HitDamage(it.getHitpoints(), core.HitMask.RED)]),
     ]) {
       const { it, victim } = victimOf(t, 12, { first });
       const hitpoints = victim.getHitpoints();

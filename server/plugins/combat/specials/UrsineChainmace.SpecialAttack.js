@@ -57,18 +57,31 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
     return [attacker, target].every((one) => one.isRegistered() && one.getHitpoints() > 0) && !target.isUntargetable();
   }
 
-  /** Running stops the tick before the blow lands, unless by then the blow was dropped or can do nothing. */
+  /**
+   * Running stops the tick before a blow that is two ticks away, unless by then the blow was dropped or can do nothing. The
+   * attacker can still die, or the target be moved, on that same tick: a blow that never starts its bleed gives running back.
+   */
   function stopRunningAhead(attacker, target) {
     const queue = target.getCombat().getHitQueue(), generation = queue.getIncomingGeneration();
+    let ticks = 0;
     TaskManager.submit(new (class extends Task {
       constructor() {
         super(1);
       }
 
       execute() {
-        this.stop();
-        if (queue.getIncomingGeneration() !== generation || immune(target)) return;
-        if (willLand(attacker, target)) stopRunning(target);
+        ticks++;
+        if (ticks === 1) {
+          const stops = queue.getIncomingGeneration() === generation && !immune(target) && willLand(attacker, target)
+            && target.isRunningReturn();
+          if (stops) stopRunning(target);
+          else this.stop();
+        } else if (ticks === 3) { // the blow was due after this task's second turn
+          this.stop();
+          if (bleeds.has(target) || !target.isRegistered() || target.getHitpoints() <= 0) return;
+          target.setRunning(true);
+          target.getPacketSender().sendRunStatus();
+        }
       }
     })());
   }
@@ -184,7 +197,8 @@ module.exports = function registerUrsineChainmaceSpecialAttack(api) {
       if (target.getBlockAnim() >= 0 && !target.getCombat().isHeldStall()) {
         target.performAnimation(new Animation(target.getBlockAnim(), BLOCK_DELAY));
       }
-      if (hit.isAccurate() && target.isPlayer()) stopRunningAhead(character, target);
+      // A blow due next tick lands before its target's step, and the bleed itself stops the running.
+      if (hit.isAccurate() && target.isPlayer() && hit.getDelay() > 1) stopRunningAhead(character, target);
       return [hit];
     }
 
