@@ -1447,9 +1447,12 @@ test("struck down, the player is back to full where they stand, and he leaves of
   assert.deepEqual(landed, []);
   assert.equal(f.p.getLocation().equals(at), true);
 
-  // Both at once: his own blow, rebounded, is his last as well.
+  // Both at once: his own blow, rebounded, is his last as well. The player's, still on its way, isn't to be.
   await rouse(f, session, larry);
+  f.p.getCombat().reset();
+  await wait(f, session, 2);
   const { npc } = larry;
+  const blows = landing(f.p);
   for (let i = 0; i < 80 && npc.getHitpoints() > 0; i++) {
     if (healthOf(f) > 0) setHealth(f, 1);
     if (npc.getHitpoints() > 0) npc.setHitpoints(1);
@@ -1458,6 +1461,7 @@ test("struck down, the player is back to full where they stand, and he leaves of
     session.attackedAt = session.tick;
     await tick(f, session);
   }
+  assert.equal(blows.at(-1) > 0, true, "by his own blow");
   await wait(f, session, special.downTicks + 2);
   assert.deepEqual([healthOf(f), session.foes[1].npc === npc, session.over], [99, false, false], "he is beaten all the same");
 });
