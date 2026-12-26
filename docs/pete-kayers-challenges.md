@@ -336,6 +336,8 @@ at 1; Justine and the crate read the same varbit on the server.
   way to the list in stage 2.
 - All of how Larry and Joe fight, where they stand, that they don't pray, and that they come back when beaten. Also that
   the Lunar spellbook comes with the extended training, and that the rune pouch pays for Vengeance alone and only there.
+  Larry's examine text on the live game is "Likes to be in a corner.", which may say where he stands there, or be a joke
+  on a name. Here he stands in the open, beside Kevin and Joe.
 - Kevin's practice: his answers to the four options, how he moves, and what scores. That Pete is the one to ask for it
   straight away, and the words: the Wiki only says it can be done, and these are Taste Vengeance's.
 - Gear Switching's ticks (how long there is for each attack, and how far the partner can be sped up or slowed down),

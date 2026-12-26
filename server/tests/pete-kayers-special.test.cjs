@@ -1345,13 +1345,37 @@ for (const [who, index, special_, speed, style] of [["Larry", 1, GODSWORD, 6, "P
   });
 }
 
+test("Vengeance returns 75% of all of a blow for more than the hitpoints left, though it strikes the player down", async (t) => {
+  const f = actor(t);
+  f.p.setAttribute("dev:mortal", true);
+  const { session, larry } = await train(f);
+  await rouse(f, session, larry);
+  await upToTheSpecial(f, session, larry);
+  f.p.getCombat().reset();
+  larry.npc.getCombat().getHitQueue().clear();
+  larry.npc.setHitpoints(99);
+  const returned = landing(larry.npc);
+  f.p.setHasVengeance(true);
+  for (let i = 0; i < 12 && returned.length === 0; i++) {
+    if (healthOf(f) > 0) setHealth(f, 10);
+    await tick(f, session);
+  }
+  const [low, high] = GODSWORD.damage.map((damage) => Math.floor(damage * 0.75));
+  assert.equal(returned.length, 1);
+  assert.equal(returned[0] >= low && returned[0] <= high, true, `${returned[0]} of ${low} to ${high}`);
+  await wait(f, session, 3);
+  assert.deepEqual([healthOf(f), session.fighting === null, session.over], [99, true, false]);
+});
+
 test("an ordinary attack can beat them as well, and none of it is scored, dropped or learnt from", async (t) => {
   const f = actor(t);
   const { session, larry } = await train(f);
   const experience = core.Skill.values().map((skill) => f.p.getSkillManager().getExperience(skill));
   await rouse(f, session, larry);
+  // Without the blow that roused him: it was measured against all his hitpoints and may beat him by itself.
+  larry.npc.getCombat().getHitQueue().clear();
   larry.npc.setHitpoints(1);
-  for (let i = 0; i < 60 && larry.npc.getHitpoints() > 0; i++) {
+  for (let i = 0; i < 200 && larry.npc.getHitpoints() > 0; i++) {
     setHealth(f, 99);
     await tick(f, session);
   }
