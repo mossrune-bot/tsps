@@ -82,8 +82,8 @@ function rest(session, { npc, entry }) {
 }
 
 /** Whether somebody else stands there: a step into them would only wait. */
-function taken({ pete, foes }, npc, ...others) {
-  const there = [pete, ...foes.map((foe) => foe.npc), ...others].filter((other) => other !== npc);
+function taken({ npcs }, npc, ...others) {
+  const there = [...npcs, ...others].filter((other) => other !== npc);
   return (tile) => there.some((other) => other.getLocation().equals(tile));
 }
 
