@@ -15,13 +15,15 @@
  *
  * Until tick 21 the cast is interrupted by most actions (Wiki): walking, combat, or a click on a loc, an NPC,
  * another player or an item ends it, and no cooldown starts. osrs-docs, Queues, has it as a weak script, which a
- * click on a tile, an entity or an item removes; on rsprox.com 7feea696aa1a4ec4b9cf37adbb3c06f2 (rev 241) a click
- * on a tree at t480, which also starts the walk to it, resets the animation and the graphic on its own tick. Not
- * done: a spell on an item or on oneself, an emote, a window opened or closed and an item dragged go on beside it.
+ * click on a tile, an entity or an item removes; on rsprox.com 7feea696aa1a4ec4b9cf37adbb3c06f2 (rev 241, normal
+ * world) a click on a tree at t480, which also starts the walk to it, resets the animation and the graphic on its
+ * own tick. Not done: a spell on an item or on oneself, an emote, a window opened or closed and an item dragged go
+ * on beside it.
  *
  * The cast never starts from a moving player in the first place, nor from one at work at a loc or an NPC. The latter
- * is Leagues V only: rsprox.net 1718 t6948 and 75 t3210 (rev 227) refuse the click of a player who is fishing, and in
- * 75 the catches go on. Content with such work answers `home-teleport:cast` { player, refused }.
+ * is Leagues V only (rev 227), for a player who is fishing: rsprox.net 1718 t6948 refuses the home teleport and 75 t3210
+ * the League Areas teleport, where the catches go on. A minigame teleport's refusal is ours, as it is the same cast.
+ * Content with such work answers `home-teleport:cast` { player, refused }.
  *
  * Casting again mid-cast starts the cast over: rsprox recording 1001238 (rev 231) clicks the
  * spell at tick 10286 and again at 10288, which resets the animation on the second click's tick,

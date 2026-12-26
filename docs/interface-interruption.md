@@ -120,10 +120,11 @@ before its first animation (`TeleportHandler.endActions`: every task keyed to th
   the example. Its Queues page has a make-X loop end when an interface closes, as a teleport closes them.
 - I found no normal-world recording with a payout due during a cast.
 - The home and minigame teleports, with their 24 ticks, can't be cast at work: "You can't use that teleport at the moment."
-  Leagues V, corroboration only: rsprox.net 1718 t6948 and 75 t3210 (both revision 227) refuse the click of a player who is
-  fishing, and in 75 the catches go on. Ours: the same for chopping and mining at ordinary trees and rocks, Ent trunks and
-  the engorged bloodwood tree, and that these casts end a make-X loop on the click. A Motherlode Mine vein, a dense
-  runestone and a crashed star don't refuse them: the cast ends the mining.
+  Corroboration only: rsprox.net 1718 (Leagues V, revision 227) refuses the home teleport at t6948, and 75 (Leagues V,
+  revision 227) the League Areas teleport at t3210, each for a player who is fishing; in 75 the catches go on. Ours: the
+  same for a minigame teleport, as the three share one cast here, and for chopping and mining at ordinary trees and
+  rocks, Ent trunks and the engorged bloodwood tree, and that these casts end a make-X loop on the click. A Motherlode
+  Mine vein, a dense runestone and a crashed star don't refuse them: the cast ends the mining.
 - Something new ends these casts until tick 21. osrs-docs, Queues, has the home teleport as a weak script, which a click on
   a tile, an entity or an item removes; on rsprox.com `7feea696aa1a4ec4b9cf37adbb3c06f2` (revision 241, a normal world) a
   click on a tree at t480, two ticks into the cast, resets the animation and the graphic on its own tick; the walk to the

@@ -2,8 +2,8 @@
 //
 // A teleport the player makes ends what they were doing as the cast starts: osrs-docs, Entity Interactions,
 // Interruptions, lists it with a click on Varrock Teleport as the example, and Queues has a make-X loop end when an
-// interface closes. The long home cast is refused instead while the player fishes (Leagues V: rsprox.net 1718 t6948 and 75
-// t3210), chops or mines, and something new ends it: Queues has it as a weak script, and rsprox.com
+// interface closes. The long home cast is refused instead while the player fishes (Leagues V: rsprox.net 1718 t6948, and 75
+// t3210 for the League Areas teleport), chops or mines, and something new ends it: Queues has it as a weak script, and rsprox.com
 // 7feea696aa1a4ec4b9cf37adbb3c06f2 t480 a click on a tree. Every plugin loaded, real players, and each skill, make-X menu
 // and spell a packet.
 const assert = require("node:assert/strict");
