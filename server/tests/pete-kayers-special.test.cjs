@@ -1278,7 +1278,7 @@ test("Larry and Joe leave a player alone who leaves them alone, also one who fig
   beside(f, kevin.npc);
   await tick(f, session, attack(kevin.npc));
   await wait(f, session, 20);
-  assert.deepEqual([landed, session.fighting], [[], null]);
+  assert.deepEqual([landed, session.fighting === null], [[], true]);
 });
 
 for (const [who, index, special_, speed, style] of [["Larry", 1, GODSWORD, 6, "PROTECT_FROM_MELEE"], ["Joe", 2, VOIDWAKER, 4, "PROTECT_FROM_MAGIC"]]) {
@@ -1339,7 +1339,7 @@ for (const [who, index, special_, speed, style] of [["Larry", 1, GODSWORD, 6, "P
     const next = session.foes[index];
     assert.deepEqual([next.npc === npc, next.npc.getHitpoints(), next.npc.getId(), session.npcs.has(npc)], [false, 99, npc.getId(), false], "he comes back");
     assert.equal(next.npc.getLocation().equals(session.area.at(fighters.entries[index - 1][1])), true);
-    assert.equal(session.fighting, null, "and has to be attacked anew");
+    assert.equal(session.fighting === null, true, "and has to be attacked anew");
   });
 }
 
@@ -1406,7 +1406,7 @@ test("he lets go of a player who turns to another or stays away, and is whole ag
   }
   assert.equal(followed, true, "he comes after the player");
   await wait(f, session, 3);
-  assert.equal(session.fighting, null);
+  assert.equal(session.fighting === null, true);
   const landed = landing(f.p);
   await wait(f, session, 20);
   assert.deepEqual(landed, []);
@@ -1416,7 +1416,7 @@ test("he lets go of a player who turns to another or stays away, and is whole ag
   await lull(f, session);
   beside(f, kevin.npc);
   await tick(f, session, attack(kevin.npc));
-  assert.equal(session.fighting, null, "Kevin counts as another");
+  assert.equal(session.fighting === null, true, "Kevin counts as another");
 });
 
 test("he waits while Pete is listened to", async (t) => {
@@ -1443,7 +1443,7 @@ test("struck down, the player is back to full where they stand, and he leaves of
     larry.npc.setHitpoints(99);
     await tick(f, session);
   }
-  assert.deepEqual([healthOf(f), session.fighting, session.over], [99, null, false]);
+  assert.deepEqual([healthOf(f), session.fighting === null, session.over], [99, true, false]);
   assert.equal(f.p.getCombat().getTarget() === null, true);
   const at = f.p.getLocation().clone();
   const landed = landing(f.p);
