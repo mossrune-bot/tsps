@@ -12,6 +12,7 @@ const { PluginManager: PM } = require("../dist/plugins/PluginManager");
 const { Player } = require("../dist/game/entity/impl/player/Player");
 const { PlayerSession } = require("../dist/net/PlayerSession");
 const { ClientConnection } = require("../dist/net/NetworkBuilder");
+const { NpcDefinitionLoader } = require("../dist/game/definition/loader/impl/NpcDefinitionLoader");
 const { PlayerSave } = require("../dist/game/entity/impl/player/persistence/PlayerSave");
 const { AccuracyFormulasDpsCalc } = require("../dist/game/content/combat/formula/AccuracyFormulasDpsCalc");
 
@@ -44,6 +45,7 @@ before(async () => {
   core.RegionManager.init();
   core.RegionManager.loadMapFiles(...BESIDE_PETE);
   PM.emitServerStartup({});
+  new NpcDefinitionLoader().load(); // As GameBuilder does: it has Larry's and Joe's levels, and may call one aggressive.
   realProcessCycle = core.World.getProcessCycle;
   core.World.getProcessCycle = () => cycle;
 });
