@@ -877,10 +877,7 @@ const HALF_WAY = {
   "with Vengeance up and Larry's special to come": async (f) => {
     const { session, larry } = await train(f);
     await rouse(f, session, larry);
-    for (let i = 0; i < 60 && larry.made % 4 !== 3; i++) {
-      setHealth(f, 99);
-      await tick(f, session);
-    }
+    await upToTheSpecial(f, session, larry);
     await tick(f, session, vengeanceSpell);
     assert.equal(f.p.hasVengeanceReturn(), true);
     return session;
@@ -1187,6 +1184,16 @@ async function rouse(f, session, foe, name = "br_abyssal_whip") {
   assert.equal(session.fighting === foe, true, "he strikes back");
 }
 
+/** Neither is to beat the other before his special is the next blow. */
+async function upToTheSpecial(f, session, foe) {
+  for (let i = 0; i < 60 && foe.made % 4 !== 3; i++) {
+    setHealth(f, 99);
+    foe.npc.setHitpoints(99);
+    await tick(f, session);
+  }
+  assert.equal(foe.made % 4, 3, "his special is next");
+}
+
 /** What he strikes the player for, each with the tick it was struck on; the player is kept alive and stays beside him. */
 async function strikes(f, session, foe, count) {
   const landed = landing(f.p);
@@ -1309,10 +1316,7 @@ for (const [who, index, special_, speed, style] of [["Larry", 1, GODSWORD, 6, "P
     const { session } = await train(f);
     const foe = session.foes[index];
     await rouse(f, session, foe);
-    for (let i = 0; i < 60 && foe.made % 4 !== 3; i++) {
-      setHealth(f, 99);
-      await tick(f, session);
-    }
+    await upToTheSpecial(f, session, foe);
     f.p.getCombat().reset();
     const [taken, returned] = [landing(f.p), landing(foe.npc)];
     f.p.getVengeanceTimer().stop();
@@ -1504,7 +1508,7 @@ test("the player's own spellbook, Vengeance and cooldown wait outside, however t
 
 test("Kevin, Larry and Joe never step into anybody, and Larry finds his way round them", async (t) => {
   const f = actor(t);
-  const { session, kevin, larry } = await train(f);
+  const { session, kevin, larry, joe } = await train(f);
   await tick(f, session, wield("br_abyssal_whip"));
   beside(f, kevin.npc);
   await tick(f, session, npcOption(kevin.npc, START));
@@ -1525,4 +1529,19 @@ test("Kevin, Larry and Joe never step into anybody, and Larry finds his way roun
     assert.equal(new Set(tiles).size, tiles.length, `tick ${i}: ${tiles}`);
   }
   assert.equal(struck > 15, true, `he struck ${struck} times`);
+
+  // Joe stands still, and right between them: the straight step would be into him.
+  const [between, player, behind] = [[2665, 5928], [2665, 5927], [2665, 5929]].map((tile) => session.area.at(tile));
+  assert.equal(joe.npc.getLocation().equals(between), true);
+  f.p.setLocation(player);
+  larry.npc.setLocation(behind);
+  for (let i = 0; i < 4; i++) {
+    f.p.getCombat().reset();
+    setHealth(f, 99);
+    session.attackedAt = session.tick;
+    await tick(f, session);
+  }
+  const at = larry.npc.getLocation();
+  assert.equal(Math.abs(at.getX() - player.getX()) + Math.abs(at.getY() - player.getY()), 1, `he is at ${at}`);
+  assert.equal(joe.npc.getLocation().equals(between), true);
 });
